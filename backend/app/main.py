@@ -244,6 +244,40 @@ async def get_latest_fusion_endpoint() -> dict[str, Any]:
     return _latest_fusion.model_dump()
 
 
+@app.post("/api/v1/telegram/subscribe")
+async def register_telegram_subscriber(payload: dict[str, Any]) -> dict[str, Any]:
+    """Register or update a Telegram chat ID for alert dispatching."""
+    chat_id = payload.get("chat_id")
+    if not chat_id:
+        raise HTTPException(status_code=400, detail="chat_id is required")
+    username = payload.get("username")
+    first_name = payload.get("first_name")
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    async with get_db() as db:
+        await db.execute(
+            """
+            INSERT INTO telegram_subscribers (chat_id, username, first_name, registered_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(chat_id) DO UPDATE SET username=excluded.username, first_name=excluded.first_name
+            """,
+            (chat_id, username, first_name, now_iso),
+        )
+        await db.commit()
+    logger.info("Registered Telegram subscriber: chat_id=%s, username=%s", chat_id, username)
+    return {"status": "ok", "chat_id": chat_id, "username": username}
+
+
+@app.get("/api/v1/telegram/subscribers")
+async def list_telegram_subscribers() -> list[dict[str, Any]]:
+    """List all registered Telegram alert recipients."""
+    async with get_db() as db:
+        rows = await db.execute_fetchall(
+            "SELECT chat_id, username, first_name, registered_at FROM telegram_subscribers"
+        )
+    return [dict(r) for r in rows]
+
+
 @app.post("/api/v1/validation")
 async def submit_validation(callback: TelegramCallback) -> dict[str, str]:
     """Record Human-in-the-Loop decision from Telegram inline button."""

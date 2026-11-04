@@ -1,101 +1,109 @@
 import React from 'react';
 import { BentoCard } from './BentoCard';
 import { RiskFactor } from '../types';
-import { BrainCircuit } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
 interface XaiBreakdownProps {
   factors: RiskFactor[];
 }
 
 export const XaiBreakdown: React.FC<XaiBreakdownProps> = ({ factors }) => {
-  const categoryColors = {
+  const categoryConfig = {
     kritis: {
-      text: '#EF4444',
-      bg: 'rgba(239, 68, 68, 0.1)',
-      border: 'rgba(239, 68, 68, 0.3)',
-      bar: '#EF4444',
+      label: 'Kritis / Berbahaya',
+      color: '#EF4444',
+      bg: 'rgba(239, 68, 68, 0.12)',
+      border: 'rgba(239, 68, 68, 0.35)',
     },
     waspada: {
-      text: '#F59E0B',
-      bg: 'rgba(245, 158, 11, 0.1)',
-      border: 'rgba(245, 158, 11, 0.3)',
-      bar: '#F59E0B',
+      label: 'Perlu Waspada',
+      color: '#F59E0B',
+      bg: 'rgba(245, 158, 11, 0.12)',
+      border: 'rgba(245, 158, 11, 0.35)',
     },
     aman: {
-      text: '#39D353',
-      bg: 'rgba(57, 211, 83, 0.1)',
-      border: 'rgba(57, 211, 83, 0.3)',
-      bar: '#39D353',
+      label: 'Batas Aman',
+      color: '#10B981',
+      bg: 'rgba(16, 185, 129, 0.12)',
+      border: 'rgba(16, 185, 129, 0.35)',
     },
+  };
+
+  const factorTitleMap: Record<string, string> = {
+    akumulasi_hujan_3_jam: 'Curah Hujan Akumulasi 3 Jam',
+    laju_kenaikan_air: 'Laju Kenaikan Air Saluran Parit',
+    saturasi_kelembapan_tanah: 'Tingkat Kejenuhan Air Tanah',
+    suhu_ekstrem: 'Suhu Udara Sekitar Tanaman',
+    tekanan_atmosfer_rendah: 'Tekanan Udara (Potensi Badai)',
   };
 
   return (
     <BentoCard
       colSpan={2}
-      tag="DECOMPOSITION // EXPLAINABLE AI"
-      title="Dekomposisi Faktor Penyebab Risiko"
+      tag="TRANSPARANSI KEPUTUSAN"
+      title="Mengapa Status Ini Muncul? (Faktor Penyebab)"
       badge={
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#A855F7]/10 border border-[#A855F7]/30 text-[#A855F7] text-[10px] font-mono uppercase font-bold tracking-wider">
-          <BrainCircuit className="w-3.5 h-3.5" />
-          <span>RULE ENGINE V1</span>
-        </div>
+        <span className="flex items-center gap-1 text-xs text-zinc-400">
+          <HelpCircle className="w-3.5 h-3.5 text-[#10B981]" />
+          <span>Explainable AI</span>
+        </span>
       }
     >
-      <div className="space-y-4 my-2">
+      <div className="space-y-3.5 my-2">
         {factors && factors.length > 0 ? (
           factors.map((item, index) => {
-            const colors = categoryColors[item.kategori] || categoryColors.aman;
+            const config = categoryConfig[item.kategori] || categoryConfig.aman;
+            const factorTitle = factorTitleMap[item.faktor] || item.faktor.replace(/_/g, ' ');
+
             return (
               <div
                 key={index}
-                className="p-3.5 rounded-2xl bg-black/40 border border-white/5 space-y-2 hover:border-white/15 transition-colors duration-200"
+                className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-2 hover:border-white/[0.15] transition-colors duration-200"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold uppercase text-zinc-300">
-                    {item.faktor.replace(/_/g, ' ')}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs md:text-sm font-bold text-white">
+                    {factorTitle}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-zinc-400">
-                      {item.nilai_terukur} {item.satuan} <span className="text-zinc-600">/ ambang {item.ambang_batas}</span>
+                    <span className="text-xs font-mono text-zinc-300">
+                      {item.nilai_terukur} {item.satuan}{' '}
+                      <span className="text-zinc-500 font-sans">(Batas: {item.ambang_batas})</span>
                     </span>
                     <span
-                      className="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase font-bold"
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide"
                       style={{
-                        backgroundColor: colors.bg,
-                        border: `1px solid ${colors.border}`,
-                        color: colors.text,
+                        backgroundColor: config.bg,
+                        border: `1px solid ${config.border}`,
+                        color: config.color,
                       }}
                     >
-                      {item.kategori}
+                      {config.label}
                     </span>
                   </div>
                 </div>
 
                 {/* Score Contribution Progress Bar */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono text-zinc-500">
-                    <span>Kontribusi Skor: +{item.kontribusi_skor}</span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
-                        width: `${Math.min(100, item.kontribusi_skor * 2.5)}%`,
-                        backgroundColor: colors.bar,
+                        width: `${Math.min(100, item.kontribusi_skor * 2.8)}%`,
+                        backgroundColor: config.color,
                       }}
                     />
                   </div>
                 </div>
 
-                <p className="text-xs text-zinc-400 font-normal leading-relaxed">
+                <p className="text-xs text-slate-300 font-normal leading-relaxed">
                   {item.deskripsi}
                 </p>
               </div>
             );
           })
         ) : (
-          <div className="py-8 text-center text-zinc-600 font-mono text-xs">
-            Belum ada faktor risiko aktif terdeteksi.
+          <div className="py-8 text-center text-zinc-500 text-xs">
+            Seluruh parameter agroklimat saat ini berada dalam batas normal.
           </div>
         )}
       </div>

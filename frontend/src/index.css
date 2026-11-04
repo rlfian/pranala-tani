@@ -1,31 +1,31 @@
-/* Hallmark Stamp: PRANALA-TANI Dark Cyber-Bento / High-Tech Agroclimate Telemetry (Decision: Linear-style OLED Black) */
+/* Hallmark Stamp: PRANALA-TANI Agro-Cockpit / Modern High-Legibility Agricultural Telemetry (Decision: Deep Charcoal & Field Emerald) */
 @import "tailwindcss";
 
 :root {
-  /* Surface hierarchy */
-  --bg-canvas: #000000;
-  --bg-surface-1: #0A0A0A;
-  --bg-surface-2: #111111;
-  --bg-surface-3: #161B22;
-  --bg-surface-glass: rgba(255, 255, 255, 0.05);
+  /* Canvas & Surface Layers (Deep Charcoal Organic Tone) */
+  --bg-canvas: #090A0B;
+  --bg-surface-1: #111315;
+  --bg-surface-2: #181A1D;
+  --bg-surface-3: #22252A;
+  --bg-surface-glass: rgba(255, 255, 255, 0.04);
 
   /* Hairline Borders */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-medium: rgba(255, 255, 255, 0.12);
-  --border-active: rgba(255, 255, 255, 0.25);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.14);
+  --border-active: rgba(255, 255, 255, 0.28);
 
-  /* Typography / Foreground */
+  /* Typography / High Contrast Text */
   --text-primary: #FFFFFF;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --text-disabled: #3F3F46;
+  --text-secondary: #CBD5E1; /* Slate-300: High readability for field use */
+  --text-muted: #94A3B8;     /* Slate-400 */
+  --text-disabled: #64748B;  /* Slate-500 */
 
-  /* Functional Telemetry Accents */
-  --accent-normal: #39D353;
-  --accent-telemetry: #00F5FF;
-  --accent-xai: #A855F7;
-  --accent-waspada: #F59E0B;
-  --accent-kritis: #EF4444;
+  /* Agricultural Functional Accents */
+  --accent-emerald: #10B981; /* Sawah Aman / Kondisi Subur */
+  --accent-cyan: #06B6D4;    /* Aliran Air / Kelembapan */
+  --accent-amber: #F59E0B;   /* Waspada / Padi Siap Panen */
+  --accent-danger: #EF4444;  /* Bahaya Banjir / Kekeringan Kritis */
+  --accent-purple: #8B5CF6;  /* Analisis Komparasi AI */
 }
 
 html, body {
@@ -34,17 +34,22 @@ html, body {
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Monospace font assignment */
+/* Monospace font for telemetry labels & numbers */
 .font-mono {
-  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* Focus Visible compliance */
+/* Accessible touch targets & focus visible */
 :focus-visible {
-  outline: 2px solid var(--accent-telemetry);
+  outline: 2px solid var(--accent-emerald);
   outline-offset: 2px;
+}
+
+button {
+  min-height: 40px;
 }
 
 /* Reduced motion preference */

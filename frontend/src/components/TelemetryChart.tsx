@@ -10,20 +10,19 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts';
-import { Activity } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 
 interface TelemetryChartProps {
   data: TelemetryPayload[];
 }
 
 export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
-  // Format data for chart
   const formattedData = data.map((item, index) => {
-    let timeLabel = `-${data.length - index}s`;
+    let timeLabel = `-${data.length - index}m`;
     if (item.ts) {
       try {
         const d = new Date(item.ts);
-        timeLabel = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        timeLabel = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       } catch {
         // Fallback
       }
@@ -39,12 +38,12 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
   return (
     <BentoCard
       colSpan={4}
-      tag="STREAM // LIVE WAVEFORM"
-      title="Grafik Agroklimat Real-Time (60 Titik Terakhir)"
+      tag="GRAFIK TREN LAHAN"
+      title="Riwayat Dinamika Air & Cuaca Lahan (Real-Time)"
       badge={
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-[#00F5FF] text-[10px] font-mono uppercase font-bold tracking-wider">
-          <Activity className="w-3.5 h-3.5 animate-pulse" />
-          <span>ZERO-REFRESH WEBSOCKET</span>
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981] text-xs font-bold">
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Update Otomatis</span>
         </div>
       }
     >
@@ -55,42 +54,40 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
               <CartesianGrid stroke="rgba(255, 255, 255, 0.05)" strokeDasharray="3 3" />
               <XAxis
                 dataKey="time"
-                stroke="#71717A"
-                fontSize={10}
+                stroke="#94A3B8"
+                fontSize={11}
                 tickLine={false}
-                fontFamily="Geist Mono, monospace"
               />
               <YAxis
-                stroke="#71717A"
-                fontSize={10}
+                stroke="#94A3B8"
+                fontSize={11}
                 tickLine={false}
-                fontFamily="Geist Mono, monospace"
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0A0A0A',
+                  backgroundColor: '#181A1D',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRadius: '12px',
-                  fontFamily: 'Geist Mono, monospace',
-                  fontSize: '11px',
+                  borderRadius: '16px',
+                  fontSize: '12px',
                   color: '#FFFFFF',
+                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.6)',
                 }}
               />
               <Line
                 type="monotone"
                 dataKey="rainfall"
                 name="Curah Hujan (mm)"
-                stroke="#00F5FF"
-                strokeWidth={2}
+                stroke="#06B6D4"
+                strokeWidth={2.5}
                 dot={false}
                 isAnimationActive={false}
               />
               <Line
                 type="monotone"
                 dataKey="waterLevel"
-                name="Muka Air (cm)"
+                name="Tinggi Muka Air (cm)"
                 stroke="#38BDF8"
-                strokeWidth={2}
+                strokeWidth={2.5}
                 dot={false}
                 isAnimationActive={false}
               />
@@ -98,33 +95,33 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ data }) => {
                 type="monotone"
                 dataKey="soilMoisture"
                 name="Kelembapan Tanah (%)"
-                stroke="#39D353"
-                strokeWidth={2}
+                stroke="#10B981"
+                strokeWidth={2.5}
                 dot={false}
                 isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-full flex items-center justify-center text-zinc-600 font-mono text-xs">
-            Menunggu aliran data telemetri pertama...
+          <div className="h-full flex items-center justify-center text-zinc-500 text-xs">
+            Menunggu data telemetri masuk dari sensor lapangan...
           </div>
         )}
       </div>
 
-      {/* Chart Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-6 pt-3 text-xs font-mono border-t border-white/5">
+      {/* Clear Legend for Farmers */}
+      <div className="flex flex-wrap items-center justify-center gap-6 pt-3 text-xs border-t border-white/[0.05]">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00F5FF]" />
-          <span className="text-zinc-400">Curah Hujan (mm)</span>
+          <span className="w-3 h-3 rounded-full bg-[#06B6D4]" />
+          <span className="text-zinc-300 font-medium">Curah Hujan (mm)</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]" />
-          <span className="text-zinc-400">Muka Air Saluran (cm)</span>
+          <span className="w-3 h-3 rounded-full bg-[#38BDF8]" />
+          <span className="text-zinc-300 font-medium">Tinggi Air Saluran (cm)</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#39D353]" />
-          <span className="text-zinc-400">Kelembapan Tanah (%)</span>
+          <span className="w-3 h-3 rounded-full bg-[#10B981]" />
+          <span className="text-zinc-300 font-medium">Kelembapan Tanah (%)</span>
         </div>
       </div>
     </BentoCard>

@@ -7,6 +7,13 @@ import os
 import random
 import signal
 import sys
+
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 import time
 from datetime import datetime, timezone
 
@@ -162,9 +169,9 @@ def _print_reading(payload: dict, status_code: int | None):
     sc = f"{Fore.GREEN}{status_code}" if status_code == 200 else f"{Fore.RED}{status_code}"
     ts = payload.get("ts", "?")
 
-    print(f"\n{c}{'─' * 60}")
-    print(f"{c}📡  {payload['device_id']}  │  {ts}")
-    print(f"{c}{'─' * 60}{Style.RESET_ALL}")
+    print(f"\n{c}{'-' * 60}")
+    print(f"{c}[SENSOR]  {payload['device_id']}  |  {ts}")
+    print(f"{c}{'-' * 60}{Style.RESET_ALL}")
 
     fields = [
         ("🌡  Temp", "temperature_c", "°C"),
@@ -269,13 +276,13 @@ def main():
             mqtt_client = None
 
     color = _color_for_scenario(args.scenario)
-    print(f"\n{color}{'═' * 60}")
+    print(f"\n{color}{'=' * 60}")
     print(f"  PRANALA-TANI Simulator")
     print(f"  Scenario : {args.scenario}")
     print(f"  Device   : {args.device_id}")
     print(f"  Interval : {args.interval}s")
     print(f"  Backend  : {BACKEND_URL}")
-    print(f"{'═' * 60}{Style.RESET_ALL}\n")
+    print(f"{'=' * 60}{Style.RESET_ALL}\n")
 
     while _running:
         reading = generator(state)

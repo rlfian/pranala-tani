@@ -64,6 +64,13 @@ CREATE TABLE IF NOT EXISTS weather_cache (
     fetched_at      TEXT    NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS telegram_subscribers (
+    chat_id         INTEGER PRIMARY KEY,
+    username        TEXT,
+    first_name      TEXT,
+    registered_at   TEXT    NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_telemetry_device_ts ON telemetry(device_id, ts);
 CREATE INDEX IF NOT EXISTS idx_risk_events_event_id ON risk_events(event_id);
 """
