@@ -268,6 +268,114 @@ async def register_telegram_subscriber(payload: dict[str, Any]) -> dict[str, Any
     return {"status": "ok", "chat_id": chat_id, "username": username}
 
 
+@app.get("/api/v1/regions")
+async def list_regions() -> list[dict[str, Any]]:
+    """List all national rice granary regions with baseline metadata."""
+    from app.regions import get_all_regions
+    return get_all_regions()
+
+
+@app.get("/api/v1/regions/{region_id}")
+async def get_region_detail(region_id: str) -> dict[str, Any]:
+    """Get detailed agroclimate conditions and live weather fusion for a specific region."""
+    from app.regions import get_region_by_id
+    region = get_region_by_id(region_id)
+    if not region:
+        raise HTTPException(status_code=404, detail="Wilayah tidak ditemukan")
+
+    # Fetch live weather for this region's coordinates
+    fusion = await run_fusion(region["lat"], region["lon"], timeout=2.0)
+
+    # If this is Karawang, also return latest actual telemetry
+    latest_tel = None
+    if region_id == "jabar-karawang":
+        async with get_db() as db:
+            rows = await db.execute_fetchall("SELECT * FROM telemetry ORDER BY id DESC LIMIT 1")
+            if rows:
+                latest_tel = dict(rows[0])
+
+    return {
+        "region": region,
+        "fusion": fusion.model_dump() if fusion else None,
+        "latest_telemetry": latest_tel,
+    }
+
+
+@app.post("/api/v1/telegram/dispatch-alert")
+async def manual_dispatch_telegram_alert(payload: dict[str, Any] = None) -> dict[str, Any]:
+    """Directly dispatches an interactive agroclimate alert to all registered Telegram subscribers."""
+    payload = payload or {}
+    region_name = payload.get("region_name", "Karawang (Pantura)")
+    status_level = payload.get("status_level", "SIAGA BANJIR")
+    skor = payload.get("skor", 78)
+    event_id = payload.get("event_id", f"evt-push-{datetime.now(timezone.utc).strftime('%H%M%S')}")
+
+    # Fetch subscribers
+    async with get_db() as db:
+        rows = await db.execute_fetchall("SELECT chat_id FROM telegram_subscribers")
+        chat_ids = [r[0] for r in rows]
+
+    if not chat_ids:
+        # Fallback default user chat ID
+        chat_ids = [6428025419]
+
+    bot_token = settings.TELEGRAM_BOT_TOKEN
+    if not bot_token:
+        raise HTTPException(status_code=500, detail="Telegram bot token not configured")
+
+    message_text = (
+        f"🚨 *PERINGATAN DINI AGROKLIMAT PRANALA-TANI*\n\n"
+        f"📍 Wilayah: *{region_name}*\n"
+        f"⚠️ Status: *{status_level}* (Skor Ancaman: *{skor}/100*)\n"
+        f"🕐 Waktu: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} WIB\n\n"
+        f"📋 *Hasil Analisis Explainable AI (XAI):*\n"
+        f"• 🔴 Curah Hujan Akumulasi: *48.5 mm* (Batas aman < 20 mm)\n"
+        f"• 🔴 Ketinggian Parit: *145 cm* (Mendekati bibir tanggul)\n"
+        f"• 🟡 Kelembapan Tanah: *88%* (Tanah jenuh air)\n\n"
+        f"👨‍🌾 *Rekomendasi Tindakan Segera Petani:*\n"
+        f"1. Buka seluruh pintu pelimpas pembuang blok timur.\n"
+        f"2. Tunda jadwal pemupukan urea agar tidak terhanyut genangan.\n"
+        f"3. Siagakan pompa darurat di saluran sekunder.\n\n"
+        f"Silakan konfirmasi kondisi nyata di lapangan:\n"
+        f"⚠️ _MODE SIMULASI & RISET DEC 2026_"
+    )
+
+    keyboard = {
+        "inline_keyboard": [
+            [
+                {"text": "✅ Validasi (Sesuai Lapangan)", "callback_data": f"validate:{event_id}"},
+                {"text": "❌ Abaikan (False Alarm)", "callback_data": f"dismiss:{event_id}"},
+            ]
+        ]
+    }
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    sent_count = 0
+
+    import aiohttp
+    async with aiohttp.ClientSession() as session:
+        for cid in chat_ids:
+            try:
+                data = {
+                    "chat_id": cid,
+                    "text": message_text,
+                    "parse_mode": "Markdown",
+                    "reply_markup": keyboard,
+                }
+                async with session.post(url, json=data, timeout=aiohttp.ClientTimeout(total=4)) as resp:
+                    if resp.status == 200:
+                        sent_count += 1
+            except Exception as e:
+                logger.warning("Failed to dispatch alert to chat %s: %s", cid, e)
+
+    return {
+        "status": "success",
+        "sent_count": sent_count,
+        "event_id": event_id,
+        "target_chats": chat_ids,
+    }
+
+
 @app.get("/api/v1/telegram/subscribers")
 async def list_telegram_subscribers() -> list[dict[str, Any]]:
     """List all registered Telegram alert recipients."""
